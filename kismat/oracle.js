@@ -393,6 +393,7 @@
 
   // the planet for this question, where it is relative to their Sun, and when that changes
   function skyLine(F, rq, r) {
+    if (F._sky) return F._sky;
     if (!F.pSign) return '';
     var REL = {
       conj: 'right on your ' + F.sun + ' Sun, so this is personal',
@@ -412,7 +413,7 @@
       var better = relScore(F.nextRel, F.planet, rq.topic) > (F.relScore || 0), worse = relScore(F.nextRel, F.planet, rq.topic) < (F.relScore || 0);
       s += '. On ' + dayStr(F.ingress.date, F.now) + ' it moves into ' + F.ingress.sign + (better ? ', and things get easier from there' : worse ? ', and this easy stretch closes' : '');
     }
-    return s + '.';
+    return (F._sky = s + '.');
   }
 
   // this month, and the next new moon
@@ -557,7 +558,8 @@
     else if (F.newMoon && (F.newMoon.date - now) / 864e5 < 21 && F.affMonth >= 0 && rq.scope !== 'day') move = move.replace(/\.$/, '') + (F.newMoon.date.toDateString() === now.toDateString() ? '. Start today: it is the new moon, the day for beginnings.' : '. Start on the new moon, ' + dayStr(F.newMoon.date, now) + ', the day for beginnings.');
     var body = paras.join(' ');
     var tone = rq.kind === 'yesno' || rq.kind === 'should' ? (F.score >= 1.5 ? 'yes' : F.score >= -0.5 ? 'hold' : 'no') : null;
-    return { key: key, text: head + ' ' + body + ' Do this: ' + move, head: head, seen: seen, body: body, paras: paras, move: move, tone: tone, facts: F, q: rq, norm: n, bucket: bucket,
+    var skyTxt = ''; try { if (F.planet) skyTxt = skyLine(F, rq, r); } catch (e) {}
+    return { key: key, sky: skyTxt, text: head + ' ' + body + ' Do this: ' + move, head: head, seen: seen, body: body, paras: paras, move: move, tone: tone, facts: F, q: rq, norm: n, bucket: bucket,
       card: F.card ? { img: TAROT().img(F.card.card), name: TAROT().title(F.card), reversed: F.card.reversed } : null, next: nextFor(rq, F, ctx) };
   }
 
