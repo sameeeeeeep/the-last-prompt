@@ -491,7 +491,7 @@
     var bucket = rq.scope === 'day' || rq.kind === 'day' || rq.topic === 'today' ? ctx.day : rq.scope === 'week' ? ctx.day.slice(0, 8) + Math.ceil(now.getDate() / 7) : ctx.day.slice(0, 7);
     rq.norm = n; rq.bucket = bucket;
     // life questions are re-read each month, because the sky they quote moves; within a month they stay identical
-    var key = fnv((/\b(avoid|stay away|steer clear|careful|watch out|not do|shouldn'?t i?)\b/.test(n) ? 'v7a|' : 'v6|') + ctx.pid + '|' + n + '|' + bucket + '|' + (ctx.tob || '')).toString(36);
+    var key = fnv((/\b(avoid|stay away|steer clear|careful|watch out|not do|shouldn'?t i?)\b/.test(n) ? 'v11a|' : 'v11|') + ctx.pid + '|' + n + '|' + bucket + '|' + (ctx.tob || '')).toString(36);
     var r = rng(fnv(key + '|' + ctx.dob));
     var F = facts(ctx, rq, r), V = F.V, tw = TOPIC_WORD[rq.topic] || 'this';
     var KV = (typeof window !== 'undefined' ? window : globalThis).KVOICE, rv = rng(fnv(key + '|voice'));
