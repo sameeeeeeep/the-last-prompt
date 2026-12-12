@@ -764,7 +764,17 @@
     if (ph[0] === 'waning') avoid.push('launching; the Moon is waning');
     avoid.push('anything important between ' + lucky.rahu + ' (Rahu Kaal)');
     var uniq = function (a) { return a.filter(function (x, i) { return x && a.indexOf(x) === i; }); };
-    return { date: now, verdict: verdict, total: total, agree: agree, systems: sys, areas: areas, lucky: lucky, dos: uniq(dos).slice(0, 3), avoid: uniq(avoid).slice(0, 4), pd: pd, vedic: V, phase: ph[0], house: house, houseOn: HS.on, night: two ? HS.night2 : HS.night, moonDay: moonDay, moonSign: SIGNS[moonIdx] };
+    // the lines come from different readers, so one can tell you to do what another tells you to avoid. Each line is tagged with what it pushes (p) and what it warns against (f); a line that clashes with one already kept is dropped. Avoid is settled first (the star's warning leads it), then Do.
+    var PUSH = { start: /start the (thing|new)|go after|unplanned|say yes to the plan|make the change|somewhere new|one size bigger|biggest ask|one thing you want for yourself|go for the win|first instinct|waiting for permission|thinking small/, rest: /rest more|keep the day simple|finish early|hour alone|no screen|slow, patient/, commit: /sign or commit|want to last|plant, build/, flex: /unplanned|make the change|travel or|somewhere new/, hunch: /first instinct|unplanned|out of a hunch/, check: /double-check/, ask: /biggest ask|for the favour|ask for the raise|ask for what you want/, social: /lean on a friend|reach out to a friend|meet someone|ask a friend|show your work/, alone: /hour alone|no screen|switch off|close to home/, fight: /hard conversation|compete/, romance: /like them|dress up|meet someone/, spend: /\bbuy\b/, travel: /travel or|somewhere new/ };
+    var WARN = { start: /starting anything|big beginnings|launch|anything extra|pushing; expect/, ask: /anything extra|pushing; expect/, commit: /locking in|signing|promis/, hunch: /betting on a hunch/, check: /out of a hunch/, travel: /travel for something new/, rest: /thinking small/, social: /crowd|staying out late|late nights/, alone: /cancelling on people/, fight: /picking fights|arguing|forcing an answer/, romance: /new romance|first dates/, spend: /buying|overspending/ };
+    var OPP = { start: 'rest', rest: 'start', commit: 'flex', flex: 'commit', hunch: 'check', check: 'hunch', social: 'alone', alone: 'social' };
+    var tagsOf = function (x, T) { var o = []; for (var k in T) if (T[k].test(x)) o.push(k); return o; }, keptP = [], keptF = [];
+    var keep = function (list, isDo) { return uniq(list).filter(function (x) { var p = tagsOf(x, PUSH), f = isDo ? [] : tagsOf(x, WARN);
+      var bad = p.some(function (t) { return keptF.indexOf(t) >= 0 || (keptP.indexOf(OPP[t]) >= 0 && p.indexOf(OPP[t]) < 0); }) || f.some(function (t) { return keptP.indexOf(t) >= 0; });
+      if (!bad) { keptP = keptP.concat(p); keptF = keptF.concat(f); } return !bad; }); };
+    if (V) dos.push(CLASS_DO[V.todayClass][1]);
+    avoid = keep(avoid, false); dos = keep(dos, true); if (!dos.length) dos = ['keep to your usual routine'];
+    return { date: now, verdict: verdict, total: total, agree: agree, systems: sys, areas: areas, lucky: lucky, dos: dos.slice(0, 3), avoid: avoid.slice(0, 4), pd: pd, vedic: V, phase: ph[0], house: house, houseOn: HS.on, night: two ? HS.night2 : HS.night, moonDay: moonDay, moonSign: SIGNS[moonIdx] };
   }
 
   /* ================= the look back: years that should have turned your life, so you can check us ================= */
